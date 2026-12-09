@@ -71,6 +71,10 @@ document.addEventListener('DOMContentLoaded', function () {
       checkbox.setAttribute('aria-label', 'Mark commitment as complete');
       checkbox.addEventListener('change', function () {
         if (!checkbox.checked || commitment.completed) return;
+        if (!window.confirm('Mark this commitment as complete? This cannot be undone.')) {
+          checkbox.checked = false;
+          return;
+        }
         if (save({ ...commitment, completed: true })) render();
         else checkbox.checked = false;
       });
