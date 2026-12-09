@@ -14,12 +14,15 @@
       <div class="task-list">
         <textarea
           id="taskInput"
+          aria-label="Your weekly commitment"
+          aria-describedby="commitmentStatus"
           placeholder="This week I will achieve... (max. 600 characters)"
           maxlength="600"
         ></textarea>
-        <button id="addTaskBtn" enabled>💪</button>
+        <button id="addTaskBtn" type="button" aria-label="Add commitment" disabled>💪</button>
         <span id="charCount">600</span>
       </div>
+      <p id="commitmentStatus" role="status" aria-live="polite"></p>
       <div class="countdown-container">
         <p id="countdown"></p>
         <button id="toggleCountdown">Show/Hide Countdown</button>

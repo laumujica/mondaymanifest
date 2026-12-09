@@ -1,75 +1,121 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const taskInput = document.getElementById('taskInput');
-    const addTaskBtn = document.getElementById('addTaskBtn');
-    const tasksContainer = document.getElementById('tasks');
-    const countdown = document.getElementById('countdown');
-    const toggleCountdownBtn = document.getElementById('toggleCountdown');
-    const charCount = document.getElementById('charCount');
-  
-    let countdownInterval;
-  
-    function updateCountdown() {
-      const now = new Date();
-      const nextMonday = new Date();
-      nextMonday.setDate(now.getDate() + ((1 + 7 - now.getDay()) % 7));
-      nextMonday.setHours(0, 0, 0, 0);
-  
-      const difference = nextMonday.getTime() - now.getTime();
-      const daysLeft = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hoursLeft = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutesLeft = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const secondsLeft = Math.floor((difference % (1000 * 60)) / 1000);
-  
-      countdown.textContent = `Time until next Monday: ${daysLeft} days, ${hoursLeft} hours, ${minutesLeft} minutes, ${secondsLeft} seconds`;
+  const storageKey = 'mondayManifest.commitment.v1';
+  const taskInput = document.getElementById('taskInput');
+  const addTaskBtn = document.getElementById('addTaskBtn');
+  const tasksContainer = document.getElementById('tasks');
+  const countdown = document.getElementById('countdown');
+  const toggleCountdownBtn = document.getElementById('toggleCountdown');
+  const charCount = document.getElementById('charCount');
+  const status = document.getElementById('commitmentStatus');
+  let commitment = null;
+  let storageAvailable = true;
+
+  function nextMonday(date) {
+    const next = new Date(date);
+    const days = (8 - next.getDay()) % 7 || 7;
+    next.setDate(next.getDate() + days);
+    next.setHours(0, 0, 0, 0);
+    return next;
+  }
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (typeof parsed.text === 'string' && typeof parsed.completed === 'boolean' &&
+          Number.isFinite(parsed.unlockAt)) commitment = parsed;
     }
-  
-    function toggleCountdown() {
-      countdown.style.display = countdown.style.display === 'none' ? 'block' : 'none';
+  } catch (error) {
+    storageAvailable = false;
+  }
+
+  function save(next) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      commitment = next;
+      return true;
+    } catch (error) {
+      storageAvailable = false;
+      render();
+      return false;
     }
-  
-    function addTask() {
-      const taskValue = taskInput.value.trim();
-      if (taskValue !== '') {
-        const taskDiv = document.createElement('div');
-        taskDiv.classList.add('task');
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        const taskText = document.createTextNode(taskValue);
-        taskDiv.appendChild(checkbox);
-        taskDiv.appendChild(taskText);
-        tasksContainer.appendChild(taskDiv);
-  
-        checkbox.addEventListener('change', function () {
-          checkbox.disabled = true;
-        });
-  
-        taskInput.value = '';
-        addTaskBtn.disabled = true;
-      }
+  }
+
+  function render() {
+    const now = new Date();
+    const pending = commitment && !commitment.completed;
+    const waiting = commitment && commitment.completed && now.getTime() < commitment.unlockAt;
+    const blocked = !storageAvailable || pending || waiting;
+    taskInput.disabled = !!blocked;
+    addTaskBtn.disabled = !!blocked || !taskInput.value.trim();
+    charCount.textContent = taskInput.maxLength - taskInput.value.length;
+
+    if (!storageAvailable) {
+      status.textContent = 'Your browser could not save your commitment. Please enable browser storage to use Monday Manifest.';
+    } else if (pending) {
+      status.textContent = 'Complete your current commitment to create a new one.';
+    } else if (waiting) {
+      status.textContent = 'Your next commitment will be available on Monday.';
+    } else {
+      status.textContent = '';
     }
-  
-    addTaskBtn.addEventListener('click', addTask);
-    toggleCountdownBtn.addEventListener('click', toggleCountdown);
-  
-    countdownInterval = setInterval(updateCountdown, 1000);
-    updateCountdown();
-  
-    const today = new Date().getDay();
-    if (today !== 1) {
-      addTaskBtn.disabled = true;
+
+    tasksContainer.replaceChildren();
+    if (commitment) {
+      const task = document.createElement('div');
+      task.classList.add('task');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = commitment.completed;
+      checkbox.disabled = commitment.completed || !storageAvailable;
+      checkbox.setAttribute('aria-label', 'Mark commitment as complete');
+      checkbox.addEventListener('change', function () {
+        if (!checkbox.checked || commitment.completed) return;
+        if (save({ ...commitment, completed: true })) render();
+        else checkbox.checked = false;
+      });
+      task.appendChild(checkbox);
+      task.appendChild(document.createTextNode(commitment.text));
+      tasksContainer.appendChild(task);
     }
-  
-    taskInput.addEventListener('input', function () {
-      const maxLength = parseInt(taskInput.getAttribute('maxlength'));
-      const currentLength = taskInput.value.length;
-      const remaining = maxLength - currentLength;
-      charCount.textContent = remaining;
-  
-      if (remaining >= 0) {
-        addTaskBtn.disabled = false;
-      } else {
-        addTaskBtn.disabled = true;
-      }
-    });
+
+    updateCountdown(now);
+  }
+
+  function updateCountdown(now) {
+    const remaining = Math.max(0, nextMonday(now).getTime() - now.getTime());
+    const seconds = Math.floor(remaining / 1000);
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    countdown.textContent = `Time until next Monday: ${days} days, ${hours} hours, ${minutes} minutes, ${secs} seconds`;
+  }
+
+  addTaskBtn.addEventListener('click', function () {
+    const text = taskInput.value.trim();
+    const now = new Date();
+    if (!storageAvailable || !text || (commitment && (!commitment.completed || now.getTime() < commitment.unlockAt))) return;
+    if (save({ text, completed: false, unlockAt: nextMonday(now).getTime() })) {
+      taskInput.value = '';
+      render();
+    }
   });
-  
+
+  taskInput.addEventListener('input', render);
+  toggleCountdownBtn.addEventListener('click', function () {
+    countdown.hidden = !countdown.hidden;
+  });
+  window.addEventListener('storage', function (event) {
+    if (event.key === storageKey || event.key === null) window.location.reload();
+  });
+  render();
+  let wasWaiting = !!(commitment && commitment.completed && Date.now() < commitment.unlockAt);
+  setInterval(function () {
+    const now = new Date();
+    const waiting = !!(commitment && commitment.completed && now.getTime() < commitment.unlockAt);
+    if (wasWaiting && !waiting) render();
+    wasWaiting = waiting;
+    updateCountdown(now);
+  }, 1000);
+});
