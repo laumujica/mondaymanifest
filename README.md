@@ -2,61 +2,76 @@
 
 # Monday Manifest
 
-A weekly commitment app built on one idea: **one intention per week, seven days to follow through.**
+**One intention at a time. A week to give it your attention.**
 
-🔗 **Live demo:** [laumujica.github.io/mondaymanifest](https://laumujica.github.io/mondaymanifest/)
-🚧 **Status:** MVP, work in progress · Started November 2023
+Monday Manifest is an early digital product built around a simple idea: choose one meaningful commitment and give it your attention, without turning it into another source of pressure.
+
+I started the project in November 2023 and have returned to it at different times since then. The core interaction is now functional, and I plan to continue developing the product as time allows.
+
+**Status:** MVP · Work in progress  
+**Live demo:** [Monday Manifest](https://laumujica.github.io/mondaymanifest/)
 
 ![Monday Manifest screenshot](./screenshot_mvp_sep26.png)
 
 ## The idea
 
-Most habit and productivity tools ask people to track everything, every day. That often leads to overwhelm, guilt and abandoned apps.
+Many productivity tools offer more ways to track, measure, and optimize our days. With Monday Manifest, I wanted to explore a quieter approach: choosing one thing that matters and giving it space.
 
-Monday Manifest goes the other way:
+The experience follows a few simple principles:
 
-- **One commitment per week.** You choose a single thing to accomplish.
-- **Seven days to complete it.** No daily pressure, just a clear window.
-- **A new commitment unlocks only next Monday.** Until then, the current one is the only one that matters.
-- **If you don't finish, it stays pending.** There is no "failed" state and no streak to lose. The commitment is still there, waiting.
+- **One commitment at a time.** A new one becomes available after the current commitment is complete and a new week has begun.
+- **A weekly rhythm.** You can start on any day; after that, the cycle follows the start of each week.
+- **No failed state.** An unfinished commitment stays pending until you complete it.
+- **A conscious decision.** Marking a commitment as complete requires confirmation.
 
-## Design principles
+The intention is to encourage reflection and responsibility without relying on streaks or a growing list of tasks.
 
-This is a small project, but it's built around how I think about products for wellbeing and habit formation:
+## How it works
 
-- **Constraint over complexity.** Limiting choices reduces decision fatigue.
-- **Small, specific commitments.** One clear intention is easier to act on than a long list.
-- **Weekly rhythm.** A week is long enough to be realistic and short enough to stay present.
-- **No punishment loops.** Unfinished doesn't mean failed. Users are not shamed for missing a goal.
-- **Ritual.** Monday becomes a deliberate moment to decide what matters this week.
+1. Write your first commitment, on any day of the week.
+2. Return to it whenever you need to. Your commitment is saved in your browser.
+3. When you’re ready, mark it as complete and confirm your decision.
+4. A new commitment becomes available once the next week has begun. If your previous commitment is still pending, it remains there until you complete it.
 
-## About this project
+If you complete a pending commitment after a new week has already begun, you can create another one right away.
 
-I started Monday Manifest on **November 16, 2023**, and it's still a work in progress. I keep building it because I love creating digital products: turning an idea into something people can use, and refining it over time.
+The MVP also includes a character counter and an optional countdown to the following Monday.
 
-AI has changed how I work on it. Today it helps me improve the product and make it grow in ways I couldn't at the start.
+**Your commitment is stored locally in your browser.** It won’t sync across devices, and it may be removed if you clear your browser data.
 
-## Current status: MVP
+## Design and identity
 
-Built to validate the core interaction before adding features.
+Monday Manifest does not have a developed brand identity yet. The current banner and emoji are simple visual elements: the emoji represents the effort involved in following through on a goal.
 
-**Working today**
-- Commitment entry limited to Mondays
-- Live character counter (600 max)
-- Live countdown to next Monday, with show/hide toggle
-- Checkbox completion that locks once checked
+The interface is an early exploration. Before defining its visual direction, I want to test how people understand and use the experience.
 
-**In progress**
-- [ ] Limit to one active commitment at a time
-- [ ] Keep an unfinished commitment pending until it's completed
-- [ ] Enforce the 7-day window and the next-Monday unlock
-- [ ] Persist data between sessions
-- [ ] Fix the countdown on Mondays themselves
-- [ ] Optional weekly reflection after completion
+## How I built it
 
-## Tech stack
+I started this project as a way to explore the process of turning a product idea into something interactive. I worked on the HTML and CSS manually, while AI helped me primarily with JavaScript.
 
-Vanilla **HTML, CSS and JavaScript**. No frameworks, no build step.
+The current MVP uses:
+
+- HTML
+- CSS
+- JavaScript
+- Browser local storage
+- GitHub Pages
+
+It has no frameworks or build step. The code reflects an early stage of development and will need further review and refinement.
+
+## What comes next
+
+My next priority is to test the experience with an initial group of five potential users: observe what they understand, what feels natural, and where they encounter friction. Their feedback will help guide the next iteration.
+
+Future work may include:
+
+- Improving accessibility and interaction feedback.
+- Refining responsive behavior.
+- Exploring an optional reflection after completing a commitment.
+- Reviewing and organizing the code.
+- Developing the visual identity and interface based on user feedback.
+
+Monday Manifest is a work in progress. I plan to continue developing it gradually, with care for both the experience and the idea behind it.
 
 ---
 
